@@ -1,0 +1,12 @@
+import { Router } from "express";
+import { listTasks, createTask, getTask, updateTask, deleteTask, addAttachment, removeAttachment } from "../controllers/taskController.js";
+import { upload } from "../middleware/upload.js";
+const router = Router();
+router.get("/", listTasks);
+router.post("/", createTask);
+router.get("/:id", getTask);
+router.patch("/:id", updateTask);
+router.delete("/:id", deleteTask);
+router.post("/:id/attachments", upload.single("file"), addAttachment);
+router.delete("/:id/attachments/:attachmentId", removeAttachment);
+export default router;
