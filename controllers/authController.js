@@ -19,6 +19,25 @@ function issueToken(user) {
   );
 }
 
+function serializeUser(user) {
+  return {
+    id: user._id,
+    name: user.name,
+    email: user.email,
+    role: user.role
+  };
+}
+
+function sendAuthResponse(res, status, message, user) {
+  const token = issueToken(user);
+  res.cookie("token", token, cookieOptions);
+  return res.status(status).json({
+    message,
+    token,
+    user: serializeUser(user)
+  });
+}
+
 // REGISTER / SIGNUP
 export async function signup(req, res, next) {
   try {
@@ -54,17 +73,7 @@ export async function signup(req, res, next) {
       password: hashed
     });
 
-    res.cookie("token", issueToken(user), cookieOptions);
-
-    res.status(201).json({
-      message: "Registered successfully!",
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role
-      }
-    });
+    return sendAuthResponse(res, 201, "Registered successfully!", user);
 
   } catch (err) {
     next(err);
@@ -86,17 +95,7 @@ export async function login(req, res, next) {
       });
     }
 
-    res.cookie("token", issueToken(user), cookieOptions);
-
-    res.status(200).json({
-      message: "Login successfully!",
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role
-      }
-    });
+    return sendAuthResponse(res, 200, "Login successfully!", user);
 
   } catch (err) {
     next(err);
@@ -120,11 +119,6 @@ export function logout(_req, res) {
 export function me(req, res) {
   res.json({
     message: "User details fetched successfully!",
-    user: {
-      id: req.user._id,
-      name: req.user.name,
-      email: req.user.email,
-      role: req.user.role
-    }
+    user: serializeUser(req.user)
   });
 }
